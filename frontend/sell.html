@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Medicine - Pharmacy Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .sell-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .sell-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Cart Section */
+        .cart-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .cart-header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .cart-items {
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+        }
+        .cart-item:hover {
+            background: #f8f9fa;
+        }
+        .cart-item-details {
+            flex: 2;
+        }
+        .cart-item-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .cart-item-batch {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 15px;
+        }
+        .cart-item-qty input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .cart-item-price {
+            font-weight: 600;
+            color: #27ae60;
+            min-width: 80px;
+            text-align: right;
+        }
+        .cart-item-remove {
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 18px;
+            margin-left: 10px;
+        }
+        .cart-item-remove:hover {
+            color: #c0392b;
+        }
+        .cart-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        .summary-row.total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            border-bottom: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #27ae60;
+        }
+        
+        /* Payment Section */
+        .payment-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .payment-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .payment-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .payment-option input {
+            margin: 0;
+        }
+        .payment-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            display: none;
+        }
+        .payment-details input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+        .tax-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        /* Invoice Modal */
+        .invoice-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+        .invoice-content {
+            background: white;
+            margin: 30px auto;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            border-radius: 10px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .invoice-header h2 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .invoice-details {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .invoice-table th, .invoice-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .invoice-table th {
+            background: #34495e;
+            color: white;
+        }
+        .invoice-total {
+            text-align: right;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 2px solid #ddd;
+        }
+        .print-btn {
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .close-invoice {
+            background: #95a5a6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .btn-checkout {
+            width: 100%;
+            padding: 15px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .btn-checkout:hover {
+            background: #219a52;
+        }
+        .btn-checkout:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        /* Customer Section */
+        .customer-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .customer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .customer-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .btn-add-customer {
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        /* Medicine List */
+        .medicine-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .search-box {
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-tab {
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .filter-tab:hover {
+            background: #e9ecef;
+        }
+        .filter-tab.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        .medicine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        .medicine-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .medicine-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .medicine-card.expiring-soon {
+            border-left-color: #f39c12;
+            background: #fff3e0;
+        }
+        .medicine-card.good {
+            border-left-color: #27ae60;
+        }
+        .medicine-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        .medicine-details {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        .medicine-price {
+            font-weight: 700;
+            color: #27ae60;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        .medicine-stock {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        .expiry-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .expiry-badge.warning {
+            background: #f39c12;
+            color: white;
+        }
+        .expiry-badge.danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 8px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+        .add-to-cart-btn:hover {
+            background: #2980b9;
+        }
+        .add-to-cart-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 10px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .modal-header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        /* Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .btn-primary:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        /* Message */
+        .message-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            z-index: 9999;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+        }
+        .message-popup.error {
+            background: #e74c3c;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="navbar-brand">💊 PharmaCare</a>
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="inventory.html">Inventory</a></li>
+                <li><a href="suppliers.html">Suppliers</a></li>
+                <li><a href="add-medicine.html">Add Medicine</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="sell.html" class="active">Sell</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="disposed-report.html">Disposed</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <h1>💊 Sell Medicine</h1>
+        
+        <!-- Customer Section -->
+        <div class="customer-section">
+            <div class="customer-header">
+                <h2>👤 Select Customer</h2>
+                <button class="btn-add-customer" onclick="showAddCustomerModal()">➕ New Customer</button>
+            </div>
+            <select id="customerSelect" class="customer-select" required>
+                <option value="">-- Select a customer --</option>
+            </select>
+            <div id="customerInfo" style="font-size:13px; color:#7f8c8d; display:none;"></div>
+        </div>
+        
+        <div class="sell-container">
+            <!-- Left: Medicine Selection -->
+            <div class="medicine-section">
+                <h2>🔍 Search Medicines</h2>
+                
+                <div class="search-box">
+                    <input type="text" id="medicineSearch" placeholder="Search by medicine name, batch, or supplier..." onkeyup="searchMedicines()">
+                </div>
+                
+                <div class="filter-tabs">
+                    <span class="filter-tab active" onclick="filterMedicines('all')">All</span>
+                    <span class="filter-tab" onclick="filterMedicines('expiring')">Expiring Soon</span>
+                    <span class="filter-tab" onclick="filterMedicines('available')">Available</span>
+                </div>
+                
+                <div id="medicineGrid" class="medicine-grid">
+                    <div style="text-align:center; padding:20px; grid-column:1/-1;">Loading medicines...</div>
+                </div>
+            </div>
+            
+            <!-- Right: Cart -->
+            <div class="cart-section">
+                <div class="cart-header">
+                    <h2>🛒 Cart</h2>
+                    <span id="cartCount" style="background:#3498db; color:white; padding:3px 10px; border-radius:12px; font-size:13px;">0</span>
+                </div>
+                
+                <div id="emptyCart" style="text-align:center; padding:40px 20px; color:#95a5a6;">
+                    <div style="font-size:48px; margin-bottom:10px;">🛒</div>
+                    <div>Your cart is empty</div>
+                    <div style="font-size:13px; margin-top:10px;">Select medicines from the left to start selling</div>
+                </div>
+                
+                <div id="cartItems" class="cart-items" style="display:none;"></div>
+                
+                <div id="cartSummary" style="display:none;">
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">₹0.00</span>
+                        </div>
+                        
+                        <!-- Tax Selection -->
+                        <div class="summary-row">
+                            <span>Tax (GST):</span>
+                            <select id="taxRate" class="tax-select" onchange="calculateTotal()">
+                                <option value="0">0% (No Tax)</option>
+                                <option value="5">5% (GST 5%)</option>
+                                <option value="12">12% (GST 12%)</option>
+                                <option value="18">18% (GST 18%)</option>
+                                <option value="28">28% (GST 28%)</option>
+                            </select>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax Amount:</span>
+                            <span id="taxAmount">₹0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total:</span>
+                            <span id="totalAmount">₹0.00</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Section -->
+                    <div class="payment-section">
+                        <div class="payment-title">💰 Select Payment Mode</div>
+                        <div class="payment-options">
+                            <label class="payment-option"><input type="radio" name="paymentMode" value="Cash" onchange="showPaymentDetails('Cash')"> 💵 Cash</label>
+                            <label class="payment-option"><input type="radio" name="paymentMode" value="UPI" onchange="showPaymentDetails('UPI')"> 📱 UPI</label>
+                            <label class="payment-option"><input type="radio" name="paymentMode" value="Card" onchange="showPaymentDetails('Card')"> 💳 Card</label>
+                            <label class="payment-option"><input type="radio" name="paymentMode" value="Net Banking" onchange="showPaymentDetails('Net Banking')"> 🏦 Net Banking</label>
+                            <label class="payment-option"><input type="radio" name="paymentMode" value="Wallet" onchange="showPaymentDetails('Wallet')"> 👛 Wallet</label>
+                        </div>
+                        
+                        <div id="upiDetails" class="payment-details">
+                            <label>UPI Transaction ID:</label>
+                            <input type="text" id="upiTransactionId" placeholder="Enter UPI Transaction ID">
+                        </div>
+                        <div id="cardDetails" class="payment-details">
+                            <label>Card Last 4 Digits:</label>
+                            <input type="text" id="cardLastDigits" maxlength="4" placeholder="Last 4 digits">
+                        </div>
+                    </div>
+                    
+                    <button class="btn-checkout" onclick="processSale()" id="checkoutBtn">
+                        ✅ Complete Sale
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Invoice Modal -->
+    <div id="invoiceModal" class="invoice-modal">
+        <div class="invoice-content">
+            <div class="invoice-header">
+                <h2>💊 PharmaCare</h2>
+                <p>Pharmacy Management System</p>
+                <p>GST: 27AABCU9603R1ZM</p>
+            </div>
+            <div id="invoiceContent"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="print-btn" onclick="printInvoice()">🖨️ Print Invoice</button>
+                <button class="close-invoice" onclick="closeInvoice()">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Customer Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Add New Customer</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <form id="addCustomerForm">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="newCustomerName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="text" id="newCustomerPhone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="newCustomerEmail">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" id="newCustomerDob">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="newCustomerGender">
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" id="newCustomerAddress">
+                </div>
+                
+                <button type="submit" class="btn-primary" id="addCustomerBtn">Add Customer</button>
+                <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal()"></div>
+    
+    <script>
+        // ==================== STATE ====================
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.name) window.location.href = '/';
+        
+        let cart = [];
+        let allMedicines = [];
+        let filteredMedicines = [];
+        let customers = [];
+        let currentFilter = 'all';
+        let lastSaleData = null;
+        
+        // ==================== INITIALIZATION ====================
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+        
+        function showMessage(msg, isError = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message-popup' + (isError ? ' error' : '');
+            msgDiv.textContent = msg;
+            document.body.appendChild(msgDiv);
+            setTimeout(() => msgDiv.remove(), 3000);
+        }
+        
+        function showPaymentDetails(mode) {
+            document.getElementById('upiDetails').style.display = mode === 'UPI' ? 'block' : 'none';
+            document.getElementById('cardDetails').style.display = mode === 'Card' ? 'block' : 'none';
+        }
+        
+        function calculateTotal() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const taxRate = parseFloat(document.getElementById('taxRate').value);
+            const taxAmount = (subtotal * taxRate) / 100;
+            const total = subtotal + taxAmount;
+            
+            document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('taxAmount').textContent = `₹${taxAmount.toFixed(2)}`;
+            document.getElementById('totalAmount').textContent = `₹${total.toFixed(2)}`;
+        }
+        
+        // ========== LOAD REAL CUSTOMERS FROM API ==========
+        async function loadCustomers() {
+            try {
+                const response = await fetch('/api/customers');
+                const data = await response.json();
+                
+                customers = data.map(c => ({
+                    id: c.id,
+                    name: c.name,
+                    phone: c.phone,
+                    email: c.email || ''
+                }));
+                
+                const select = document.getElementById('customerSelect');
+                select.innerHTML = '<option value="">-- Select a customer --</option>';
+                customers.forEach(c => {
+                    select.innerHTML += `<option value="${c.id}">${c.name} - ${c.phone}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+        
+        // ========== LOAD REAL MEDICINES FROM API ==========
+        async function loadMedicines() {
+            try {
+                const response = await fetch('/api/inventory');
+                const data = await response.json();
+                
+                allMedicines = data.map(item => ({
+                    batchId: item.batchId || item.id,
+                    name: item.name,
+                    batch: item.batch,
+                    supplier: item.supplier || 'Unknown',
+                    qty: item.qty,
+                    price: item.price,
+                    expiry: item.expiry
+                }));
+                
+                const today = new Date();
+                allMedicines = allMedicines.filter(m => {
+                    const daysLeft = Math.ceil((new Date(m.expiry) - today) / (1000 * 60 * 60 * 24));
+                    return daysLeft > 0 && m.qty > 0;
+                });
+                
+                allMedicines.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+                filteredMedicines = [...allMedicines];
+                displayMedicines();
+                
+            } catch (error) {
+                console.error('Error loading medicines:', error);
+                document.getElementById('medicineGrid').innerHTML = '<div style="text-align:center; padding:20px; color:#e74c3c;">Error loading medicines</div>';
+            }
+        }
+        
+        function displayMedicines() {
+            const grid = document.getElementById('medicineGrid');
+            
+            if (!filteredMedicines || filteredMedicines.length === 0) {
+                grid.innerHTML = '<div style="text-align:center; padding:40px; color:#95a5a6; grid-column:1/-1;">No medicines available</div>';
+                return;
+            }
+            
+            let html = '';
+            const today = new Date();
+            
+            filteredMedicines.forEach(m => {
+                const expiryDate = new Date(m.expiry);
+                const daysLeft = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                
+                let cardClass = 'medicine-card';
+                let badgeClass = '';
+                let badgeText = '';
+                
+                if (daysLeft < 30) {
+                    cardClass += ' expiring-soon';
+                    badgeClass = 'expiry-badge warning';
+                    badgeText = `⚠️ ${daysLeft} days`;
+                } else {
+                    cardClass += ' good';
+                }
+                
+                const cartItem = cart.find(item => item.batchId === m.batchId);
+                const availableQty = m.qty - (cartItem ? cartItem.qty : 0);
+                
+                html += `
+                    <div class="${cardClass}">
+                        <div class="expiry-badge ${badgeClass}">${badgeText}</div>
+                        <div class="medicine-name">${m.name}</div>
+                        <div class="medicine-details">Batch: ${m.batch}<br>Supplier: ${m.supplier}</div>
+                        <div class="medicine-price">₹${m.price.toFixed(2)}</div>
+                        <div class="medicine-stock">Available: ${availableQty}</div>
+                        <button class="add-to-cart-btn" onclick="addToCart(${m.batchId})" ${availableQty === 0 ? 'disabled' : ''}>
+                            ${availableQty > 0 ? '➕ Add to Cart' : 'Out of Stock'}
+                        </button>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+        
+        function filterMedicines(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const today = new Date();
+            switch(filter) {
+                case 'all': filteredMedicines = [...allMedicines]; break;
+                case 'expiring': filteredMedicines = allMedicines.filter(m => Math.ceil((new Date(m.expiry) - today) / (86400000)) <= 30); break;
+                case 'available': filteredMedicines = allMedicines.filter(m => m.qty > 0); break;
+            }
+            displayMedicines();
+        }
+        
+        function searchMedicines() {
+            const search = document.getElementById('medicineSearch').value.toLowerCase();
+            filteredMedicines = search ? allMedicines.filter(m => m.name.toLowerCase().includes(search) || m.batch.toLowerCase().includes(search) || m.supplier.toLowerCase().includes(search)) : [...allMedicines];
+            displayMedicines();
+        }
+        
+        // ==================== CART FUNCTIONS ====================
+        function addToCart(batchId) {
+            const medicine = allMedicines.find(m => m.batchId === batchId);
+            if (!medicine) return;
+            
+            const existingItem = cart.find(item => item.batchId === batchId);
+            const currentQty = existingItem ? existingItem.qty : 0;
+            
+            if (currentQty >= medicine.qty) {
+                alert('Not enough stock available!');
+                return;
+            }
+            
+            const qty = prompt('Enter quantity:', '1');
+            if (!qty) return;
+            
+            const numQty = parseInt(qty);
+            if (isNaN(numQty) || numQty <= 0) {
+                alert('Please enter a valid quantity');
+                return;
+            }
+            
+            if (numQty > (medicine.qty - currentQty)) {
+                alert(`Only ${medicine.qty - currentQty} available!`);
+                return;
+            }
+            
+            if (existingItem) {
+                existingItem.qty += numQty;
+            } else {
+                cart.push({
+                    batchId: medicine.batchId,
+                    name: medicine.name,
+                    batch: medicine.batch,
+                    price: medicine.price,
+                    qty: numQty,
+                    maxQty: medicine.qty
+                });
+            }
+            
+            updateCart();
+            displayMedicines();
+            calculateTotal();
+        }
+        
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const emptyCart = document.getElementById('emptyCart');
+            const cartSummary = document.getElementById('cartSummary');
+            const cartCount = document.getElementById('cartCount');
+            
+            if (cart.length === 0) {
+                emptyCart.style.display = 'block';
+                cartItems.style.display = 'none';
+                cartSummary.style.display = 'none';
+                cartCount.textContent = '0';
+                return;
+            }
+            
+            emptyCart.style.display = 'none';
+            cartItems.style.display = 'block';
+            cartSummary.style.display = 'block';
+            cartCount.textContent = cart.length;
+            
+            let html = '';
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.qty;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-details">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-batch">Batch: ${item.batch}</div>
+                        </div>
+                        <div class="cart-item-qty">
+                            <input type="number" min="1" max="${item.maxQty}" value="${item.qty}" onchange="updateCartItemQty(${index}, this.value)">
+                        </div>
+                        <div class="cart-item-price">₹${itemTotal.toFixed(2)}</div>
+                        <div class="cart-item-remove" onclick="removeFromCart(${index})">✖</div>
+                    </div>
+                `;
+            });
+            
+            cartItems.innerHTML = html;
+            calculateTotal();
+        }
+        
+        function updateCartItemQty(index, newQty) {
+            const qty = parseInt(newQty);
+            if (qty < 1) { removeFromCart(index); return; }
+            
+            const item = cart[index];
+            if (qty > item.maxQty) {
+                alert(`Only ${item.maxQty} available!`);
+                document.querySelectorAll('.cart-item-qty input')[index].value = item.qty;
+                return;
+            }
+            
+            item.qty = qty;
+            updateCart();
+            displayMedicines();
+        }
+        
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+            displayMedicines();
+        }
+        
+        // ========== PROCESS SALE WITH INVOICE ==========
+        async function processSale() {
+            const customerId = document.getElementById('customerSelect').value;
+            const paymentMode = document.querySelector('input[name="paymentMode"]:checked');
+            
+            if (!customerId) { alert('Please select a customer'); return; }
+            if (cart.length === 0) { alert('Cart is empty'); return; }
+            if (!paymentMode) { alert('Please select a payment mode'); return; }
+            
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const taxRate = parseFloat(document.getElementById('taxRate').value);
+            const taxAmount = (subtotal * taxRate) / 100;
+            const total = subtotal + taxAmount;
+            
+            const saleData = {
+                customerId: parseInt(customerId),
+                userId: user.id || 1,
+                items: cart.map(item => ({ batchId: item.batchId, quantity: item.qty, price: item.price })),
+                subtotal: subtotal,
+                taxRate: taxRate,
+                taxAmount: taxAmount,
+                total: total,
+                paymentMode: paymentMode.value,
+                upiTransactionId: document.getElementById('upiTransactionId')?.value || '',
+                cardLastDigits: document.getElementById('cardLastDigits')?.value || '',
+                date: new Date().toISOString()
+            };
+            
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            checkoutBtn.innerHTML = '<span class="loader"></span> Processing...';
+            checkoutBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/sales/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(saleData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    lastSaleData = saleData;
+                    saleData.invoiceNumber = result.invoice;
+                    showInvoice(saleData);
+                    
+                    cart = [];
+                    updateCart();
+                    await loadMedicines();
+                    document.getElementById('customerSelect').value = '';
+                    sessionStorage.setItem('saleCompleted', 'true');
+                } else {
+                    showMessage('Error: ' + (result.error || 'Failed to process sale'), true);
+                }
+            } catch (error) {
+                showMessage('Error processing sale: ' + error.message, true);
+            } finally {
+                checkoutBtn.innerHTML = '✅ Complete Sale';
+                checkoutBtn.disabled = false;
+            }
+        }
+        
+        function showInvoice(saleData) {
+            const customer = customers.find(c => c.id == saleData.customerId);
+            const invoiceHtml = `
+                <div class="invoice-details">
+                    <p><strong>Invoice No:</strong> ${saleData.invoiceNumber || 'INV-' + Date.now()}</p>
+                    <p><strong>Date:</strong> ${new Date(saleData.date).toLocaleString()}</p>
+                    <p><strong>Customer:</strong> ${customer?.name || 'Guest'} (${customer?.phone || 'N/A'})</p>
+                    <p><strong>Payment Mode:</strong> ${saleData.paymentMode}</p>
+                    ${saleData.upiTransactionId ? `<p><strong>UPI Transaction ID:</strong> ${saleData.upiTransactionId}</p>` : ''}
+                    ${saleData.cardLastDigits ? `<p><strong>Card:</strong> ****${saleData.cardLastDigits}</p>` : ''}
+                </div>
+                <table class="invoice-table">
+                    <thead><tr><th>Medicine</th><th>Batch</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                    <tbody>
+                        ${cart.map(item => `<tr><td>${item.name}</td><td>${item.batch}</td><td>${item.qty}</td><td>₹${item.price.toFixed(2)}</td><td>₹${(item.price * item.qty).toFixed(2)}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+                <div class="invoice-total">
+                    <p>Subtotal: ₹${saleData.subtotal.toFixed(2)}</p>
+                    <p>GST (${saleData.taxRate}%): ₹${saleData.taxAmount.toFixed(2)}</p>
+                    <h3>Total: ₹${saleData.total.toFixed(2)}</h3>
+                </div>
+                <div style="text-align:center; margin-top:20px; font-size:12px; color:#7f8c8d;">
+                    <p>Thank you for shopping with PharmaCare!</p>
+                </div>
+            `;
+            document.getElementById('invoiceContent').innerHTML = invoiceHtml;
+            document.getElementById('invoiceModal').style.display = 'block';
+        }
+        
+        function printInvoice() {
+            const printContent = document.getElementById('invoiceContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html><head><title>PharmaCare Invoice</title>
+                <style>
+                    body { font-family: Arial; padding: 20px; }
+                    .invoice-header { text-align: center; margin-bottom: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                    th { background: #34495e; color: white; }
+                    .invoice-total { text-align: right; margin-top: 20px; }
+                </style></head>
+                <body>${printContent}</body></html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        function closeInvoice() {
+            document.getElementById('invoiceModal').style.display = 'none';
+        }
+        
+        // ==================== CUSTOMER MODAL ====================
+        function showAddCustomerModal() {
+            document.getElementById('customerModal').style.display = 'block';
+            document.getElementById('modalOverlay').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('customerModal').style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.getElementById('addCustomerForm').reset();
+        }
+        
+        document.getElementById('addCustomerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const newCustomer = {
+                name: document.getElementById('newCustomerName').value,
+                phone: document.getElementById('newCustomerPhone').value,
+                email: document.getElementById('newCustomerEmail').value,
+                dob: document.getElementById('newCustomerDob').value,
+                gender: document.getElementById('newCustomerGender').value,
+                address: document.getElementById('newCustomerAddress').value
+            };
+            
+            const addBtn = document.getElementById('addCustomerBtn');
+            addBtn.innerHTML = '<span class="loader"></span> Adding...';
+            addBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/customers/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newCustomer)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    await loadCustomers();
+                    showMessage('✅ Customer added successfully!');
+                    closeModal();
+                } else {
+                    showMessage('Error: ' + (result.error || 'Failed to add customer'), true);
+                }
+            } catch (error) {
+                showMessage('Error adding customer: ' + error.message, true);
+            } finally {
+                addBtn.innerHTML = 'Add Customer';
+                addBtn.disabled = false;
+            }
+        });
+        
+        // ==================== LOAD DATA ====================
+        async function loadAllData() {
+            await loadCustomers();
+            await loadMedicines();
+        }
+        
+        loadAllData();
+        
+        document.getElementById('customerSelect').addEventListener('change', function() {
+            const customerId = this.value;
+            const infoDiv = document.getElementById('customerInfo');
+            if (customerId) {
+                const customer = customers.find(c => c.id == customerId);
+                if (customer) {
+                    infoDiv.style.display = 'block';
+                    infoDiv.innerHTML = `📞 ${customer.phone} | ✉️ ${customer.email || 'No email'}`;
+                }
+            } else {
+                infoDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

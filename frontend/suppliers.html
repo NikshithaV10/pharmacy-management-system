@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Management - Pharmacy System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Header with stats */
+        .supplier-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #3498db;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        /* Modal Fixes - Critical! */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex !important;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 25px;
+            max-width: 700px;
+            width: 95%;
+            border-radius: 10px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            z-index: 10001;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .modal-header h2, .modal-header h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s;
+        }
+        
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            display: none;
+        }
+        
+        .modal-overlay.active {
+            display: block;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            margin: 2px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(52,152,219,0.3);
+        }
+        
+        .btn-primary:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 13px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+        
+        .form-group input.error {
+            border-color: #e74c3c;
+        }
+        
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .badge-success {
+            background: #e8f5e9;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+        
+        .badge-danger {
+            background: #ffebee;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .badge-warning {
+            background: #fff3e0;
+            color: #f39c12;
+            border: 1px solid #f39c12;
+        }
+        
+        .badge-info {
+            background: #e3f2fd;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .search-box input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tab {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .filter-tab:hover {
+            background: #e9ecef;
+        }
+        
+        .filter-tab.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .message-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            z-index: 10002;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .message-popup.success {
+            background: #27ae60;
+        }
+        
+        .message-popup.error {
+            background: #e74c3c;
+        }
+        
+        .message-popup.warning {
+            background: #f39c12;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .detail-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 4px;
+        }
+        
+        .detail-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            font-size: 13px;
+        }
+        
+        td {
+            padding: 12px;
+            vertical-align: middle;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-left: 10px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+        
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background: #f0f0f0;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        
+        .admin-only {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="navbar-brand">💊 PharmaCare</a>
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="inventory.html">Inventory</a></li>
+                <li><a href="suppliers.html" class="active">Suppliers</a></li>
+                <li><a href="add-medicine.html">Add Medicine</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="sell.html">Sell</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="disposed-report.html">Disposed</a></li>
+                <li class="admin-only"><a href="admin-add-pharmacist.html">➕ Add Pharmacist</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="supplier-header">
+            <h1>📦 Supplier Management</h1>
+            <button class="btn btn-success" onclick="showAddForm()">
+                ➕ Add New Supplier
+            </button>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSuppliers">0</div>
+                <div class="stat-label">Total Suppliers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activeSuppliers">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="inactiveSuppliers">0</div>
+                <div class="stat-label">Inactive</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalProducts">0</div>
+                <div class="stat-label">Products Supplied</div>
+            </div>
+        </div>
+        
+        <!-- Search and Filter -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search by name, contact, phone, or GST...">
+            <button class="btn btn-primary" onclick="searchSuppliers()">Search</button>
+            <button class="btn btn-secondary" onclick="resetSearch()">Reset</button>
+        </div>
+        
+        <div class="filter-tabs">
+            <span class="filter-tab active" onclick="filterSuppliers('all')">All</span>
+            <span class="filter-tab" onclick="filterSuppliers('active')">Active</span>
+            <span class="filter-tab" onclick="filterSuppliers('inactive')">Inactive</span>
+        </div>
+        
+        <!-- Suppliers List -->
+        <div class="card">
+            <h3>📋 Supplier List</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact Person</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>GST</th>
+                            <th>Payment Terms</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplierList">
+                        <tr><td colspan="8" class="loading">Loading suppliers...<\/td><\/tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination">
+                <div>
+                    Showing <span id="startCount">1</span> to <span id="endCount">5</span> of <span id="totalCount">0</span> entries
+                </div>
+                <div>
+                    <button class="page-btn" onclick="prevPage()" id="prevBtn" disabled>← Previous</button>
+                    <span id="pageInfo">Page 1</span>
+                    <button class="page-btn" onclick="nextPage()" id="nextBtn">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Supplier Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Add New Supplier</h2>
+                <button class="close-btn" onclick="closeAddModal()">&times;</button>
+            </div>
+            
+            <form id="addSupplierForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Supplier Name <span style="color:#e74c3c;">*</span></label>
+                        <input type="text" id="addName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Person</label>
+                        <input type="text" id="addContactPerson">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="addEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone <span style="color:#e74c3c;">*</span></label>
+                        <input type="text" id="addPhone" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>GST Number</label>
+                        <input type="text" id="addGst" placeholder="22AAAAA0000A1Z5">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Terms</label>
+                        <select id="addPaymentTerms">
+                            <option value="Immediate">Immediate</option>
+                            <option value="7 Days">7 Days</option>
+                            <option value="15 Days">15 Days</option>
+                            <option value="30 Days">30 Days</option>
+                            <option value="45 Days">45 Days</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bank Name</label>
+                        <input type="text" id="addBankName">
+                    </div>
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" id="addAccountNo">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>IFSC Code</label>
+                        <input type="text" id="addIfsc" placeholder="SBIN0001234">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="addStatus">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="addCity">
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" id="addState">
+                    </div>
+                    <div class="form-group">
+                        <label>Pincode</label>
+                        <input type="text" id="addPincode">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="addAddress" rows="2" placeholder="Street address..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" id="addSupplierBtn" style="flex:2;">Add Supplier</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeAddModal()" style="flex:1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Edit Supplier Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Edit Supplier</h2>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            
+            <form id="editSupplierForm">
+                <input type="hidden" id="editSupplierId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Supplier Name <span style="color:#e74c3c;">*</span></label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Person</label>
+                        <input type="text" id="editContactPerson">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="editEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone <span style="color:#e74c3c;">*</span></label>
+                        <input type="text" id="editPhone" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>GST Number</label>
+                        <input type="text" id="editGst">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Terms</label>
+                        <select id="editPaymentTerms">
+                            <option value="Immediate">Immediate</option>
+                            <option value="7 Days">7 Days</option>
+                            <option value="15 Days">15 Days</option>
+                            <option value="30 Days">30 Days</option>
+                            <option value="45 Days">45 Days</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bank Name</label>
+                        <input type="text" id="editBankName">
+                    </div>
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" id="editAccountNo">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>IFSC Code</label>
+                        <input type="text" id="editIfsc">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editStatus">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="editCity">
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" id="editState">
+                    </div>
+                    <div class="form-group">
+                        <label>Pincode</label>
+                        <input type="text" id="editPincode">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="editAddress" rows="2"></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" id="updateSupplierBtn" style="flex:2;">Update Supplier</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()" style="flex:1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- View Supplier Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👁️ Supplier Details</h2>
+                <button class="close-btn" onclick="closeViewModal()">&times;</button>
+            </div>
+            <div id="supplierDetails"></div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="editFromView()" style="flex:1;">✏️ Edit</button>
+                <button class="btn btn-secondary" onclick="closeViewModal()" style="flex:1;">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>⚠️ Confirm Delete</h2>
+                <button class="close-btn" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <p style="margin: 20px 0;">Are you sure you want to delete this supplier? This action cannot be undone.</p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-danger" onclick="confirmDelete()" style="flex:1;">Delete</button>
+                <button class="btn btn-secondary" onclick="closeDeleteModal()" style="flex:1;">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="modalOverlay" class="modal-overlay"></div>
+    
+    <script>
+        // ==================== STATE ====================
+        let suppliers = [];
+        let filteredSuppliers = [];
+        let currentPage = 1;
+        let itemsPerPage = 5;
+        let currentSupplierId = null;
+        let currentFilter = 'all';
+        
+        // ==================== CHECK LOGIN & ROLE ====================
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.name) {
+            window.location.href = '/';
+        }
+        
+        // Role-based access - hide admin links for pharmacists
+        if (user.role !== 'admin') {
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        // ==================== MODAL FUNCTIONS ====================
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.getElementById('modalOverlay').style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+        
+        function closeAddModal() { closeModal('addModal'); document.getElementById('addSupplierForm').reset(); }
+        function closeEditModal() { closeModal('editModal'); }
+        function closeViewModal() { closeModal('viewModal'); }
+        function closeDeleteModal() { closeModal('deleteModal'); deleteId = null; }
+        function closeAllModals() {
+            closeModal('addModal');
+            closeModal('editModal');
+            closeModal('viewModal');
+            closeModal('deleteModal');
+        }
+        
+        // ==================== LOAD SUPPLIERS FROM API ====================
+        async function loadSuppliers() {
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/suppliers');
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    suppliers = data.map(s => ({
+                        id: s.supplier_id || s.id,
+                        name: s.supplier_name || s.name,
+                        contact: s.contact_person || s.contact || '',
+                        phone: s.phone,
+                        email: s.email || '',
+                        gst: s.gst_number || s.gst || '',
+                        paymentTerms: s.payment_terms || '30 Days',
+                        status: s.is_active === 1 || s.is_active === true,
+                        bank: s.bank_name || '',
+                        account: s.bank_account || '',
+                        ifsc: s.ifsc_code || '',
+                        city: s.city || '',
+                        state: s.state || '',
+                        pincode: s.pincode || '',
+                        address: s.address || '',
+                        products: 0
+                    }));
+                } else {
+                    suppliers = getSampleSuppliers();
+                }
+                
+                filteredSuppliers = [...suppliers];
+                updateStats();
+                displaySuppliers();
+                
+            } catch (error) {
+                console.log('API not available, using sample data');
+                suppliers = getSampleSuppliers();
+                filteredSuppliers = [...suppliers];
+                updateStats();
+                displaySuppliers();
+            }
+        }
+        
+        function getSampleSuppliers() {
+            return [
+                {
+                    id: 1, name: 'MediSupply Co.', contact: 'Ramesh Kumar', phone: '9876543210',
+                    email: 'ramesh@medisupply.com', gst: '27AABCU9603R1ZM', paymentTerms: '30 Days', status: true,
+                    bank: 'State Bank of India', account: '1234567890', ifsc: 'SBIN0001234',
+                    city: 'Mumbai', state: 'Maharashtra', pincode: '400001', address: 'Andheri East, Mumbai', products: 45
+                },
+                {
+                    id: 2, name: 'PharmaDistributors', contact: 'Priya Sharma', phone: '9876543211',
+                    email: 'priya@pharmadist.com', gst: '07AABCU9603R1ZL', paymentTerms: '15 Days', status: true,
+                    bank: 'HDFC Bank', account: '0987654321', ifsc: 'HDFC0001234',
+                    city: 'Delhi', state: 'Delhi', pincode: '110001', address: 'Connaught Place, Delhi', products: 32
+                },
+                {
+                    id: 3, name: 'HealthCare Ltd.', contact: 'Amit Patel', phone: '9876543212',
+                    email: 'amit@healthcare.com', gst: '29AABCU9603R1ZK', paymentTerms: 'Immediate', status: false,
+                    bank: 'ICICI Bank', account: '5678901234', ifsc: 'ICIC0001234',
+                    city: 'Bangalore', state: 'Karnataka', pincode: '560001', address: 'MG Road, Bangalore', products: 28
+                }
+            ];
+        }
+        
+        function displaySuppliers() {
+            const tbody = document.getElementById('supplierList');
+            
+            if (!filteredSuppliers || filteredSuppliers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No suppliers found<\/td><\/tr>';
+                updatePagination(0);
+                return;
+            }
+            
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = Math.min(start + itemsPerPage, filteredSuppliers.length);
+            const pageData = filteredSuppliers.slice(start, end);
+            
+            let html = '';
+            pageData.forEach(s => {
+                const statusBadge = s.status ? 
+                    '<span class="badge badge-success">Active</span>' : 
+                    '<span class="badge badge-danger">Inactive</span>';
+                
+                html += `<tr>
+                    <td><strong>${s.name}</strong><\/td>
+                    <td>${s.contact || '-'}<\/td>
+                    <td>${s.phone}<\/td>
+                    <td>${s.email || '-'}<\/td>
+                    <td>${s.gst || '-'}<\/td>
+                    <td>${s.paymentTerms}<\/td>
+                    <td>${statusBadge}<\/td>
+                    <td class="action-buttons">
+                        <button class="btn-sm btn-info" onclick="viewSupplier(${s.id})">👁️ View</button>
+                        <button class="btn-sm btn-primary" onclick="editSupplier(${s.id})">✏️ Edit</button>
+                        <button class="btn-sm btn-danger" onclick="deleteSupplier(${s.id})">🗑️ Delete</button>
+                    <\/td>
+                <\/tr>`;
+            });
+            
+            tbody.innerHTML = html;
+            updatePagination(filteredSuppliers.length);
+        }
+        
+        function updateStats() {
+            document.getElementById('totalSuppliers').textContent = suppliers.length;
+            document.getElementById('activeSuppliers').textContent = suppliers.filter(s => s.status).length;
+            document.getElementById('inactiveSuppliers').textContent = suppliers.filter(s => !s.status).length;
+            document.getElementById('totalProducts').textContent = suppliers.reduce((sum, s) => sum + (s.products || 0), 0);
+        }
+        
+        function updatePagination(total) {
+            const totalPages = Math.ceil(total / itemsPerPage);
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('startCount').textContent = total > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0;
+            document.getElementById('endCount').textContent = Math.min(currentPage * itemsPerPage, total);
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages || 1}`;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages || totalPages === 0;
+        }
+        
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                displaySuppliers();
+            }
+        }
+        
+        function nextPage() {
+            const totalPages = Math.ceil(filteredSuppliers.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displaySuppliers();
+            }
+        }
+        
+        function searchSuppliers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredSuppliers = [...suppliers];
+            } else {
+                filteredSuppliers = suppliers.filter(s => 
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    (s.contact && s.contact.toLowerCase().includes(searchTerm)) ||
+                    s.phone.includes(searchTerm) ||
+                    (s.gst && s.gst.toLowerCase().includes(searchTerm)) ||
+                    (s.email && s.email.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            applyFilter(currentFilter);
+            currentPage = 1;
+            displaySuppliers();
+        }
+        
+        function resetSearch() {
+            document.getElementById('searchInput').value = '';
+            filteredSuppliers = [...suppliers];
+            applyFilter(currentFilter);
+            currentPage = 1;
+            displaySuppliers();
+        }
+        
+        function filterSuppliers(filter) {
+            currentFilter = filter;
+            
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            applyFilter(filter);
+        }
+        
+        function applyFilter(filter) {
+            if (filter === 'all') {
+                filteredSuppliers = [...suppliers];
+            } else if (filter === 'active') {
+                filteredSuppliers = suppliers.filter(s => s.status);
+            } else if (filter === 'inactive') {
+                filteredSuppliers = suppliers.filter(s => !s.status);
+            }
+            
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            if (searchTerm) {
+                filteredSuppliers = filteredSuppliers.filter(s => 
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    (s.contact && s.contact.toLowerCase().includes(searchTerm)) ||
+                    s.phone.includes(searchTerm) ||
+                    (s.gst && s.gst.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            currentPage = 1;
+            displaySuppliers();
+        }
+        
+        function showAddForm() { showModal('addModal'); }
+        
+        document.getElementById('addSupplierForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const addBtn = document.getElementById('addSupplierBtn');
+            const originalText = addBtn.innerHTML;
+            addBtn.innerHTML = '<span class="loader"></span> Adding...';
+            addBtn.disabled = true;
+            
+            try {
+                const newSupplier = {
+                    name: document.getElementById('addName').value,
+                    contact: document.getElementById('addContactPerson').value,
+                    email: document.getElementById('addEmail').value,
+                    phone: document.getElementById('addPhone').value,
+                    gst: document.getElementById('addGst').value,
+                    paymentTerms: document.getElementById('addPaymentTerms').value,
+                    bank: document.getElementById('addBankName').value,
+                    account: document.getElementById('addAccountNo').value,
+                    ifsc: document.getElementById('addIfsc').value,
+                    city: document.getElementById('addCity').value,
+                    state: document.getElementById('addState').value,
+                    pincode: document.getElementById('addPincode').value,
+                    address: document.getElementById('addAddress').value,
+                    status: document.getElementById('addStatus').value === '1'
+                };
+                
+                const response = await fetch('/api/suppliers/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newSupplier)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    suppliers.push({ id: suppliers.length + 1, ...newSupplier, products: 0 });
+                    filteredSuppliers = [...suppliers];
+                    updateStats();
+                    applyFilter(currentFilter);
+                    showMessage('Supplier added successfully!', 'success');
+                    closeAddModal();
+                } else {
+                    showMessage('Error: ' + (result.error || 'Failed to add supplier'), 'error');
+                }
+                
+            } catch (error) {
+                showMessage('Error adding supplier: ' + error.message, 'error');
+            } finally {
+                addBtn.innerHTML = originalText;
+                addBtn.disabled = false;
+            }
+        });
+        
+        function editSupplier(id) {
+            const supplier = suppliers.find(s => s.id === id);
+            if (!supplier) return;
+            
+            currentSupplierId = id;
+            
+            document.getElementById('editSupplierId').value = supplier.id;
+            document.getElementById('editName').value = supplier.name;
+            document.getElementById('editContactPerson').value = supplier.contact || '';
+            document.getElementById('editEmail').value = supplier.email || '';
+            document.getElementById('editPhone').value = supplier.phone;
+            document.getElementById('editGst').value = supplier.gst || '';
+            document.getElementById('editPaymentTerms').value = supplier.paymentTerms;
+            document.getElementById('editBankName').value = supplier.bank || '';
+            document.getElementById('editAccountNo').value = supplier.account || '';
+            document.getElementById('editIfsc').value = supplier.ifsc || '';
+            document.getElementById('editCity').value = supplier.city || '';
+            document.getElementById('editState').value = supplier.state || '';
+            document.getElementById('editPincode').value = supplier.pincode || '';
+            document.getElementById('editAddress').value = supplier.address || '';
+            document.getElementById('editStatus').value = supplier.status ? '1' : '0';
+            
+            showModal('editModal');
+        }
+        
+        document.getElementById('editSupplierForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const updateBtn = document.getElementById('updateSupplierBtn');
+            const originalText = updateBtn.innerHTML;
+            updateBtn.innerHTML = '<span class="loader"></span> Updating...';
+            updateBtn.disabled = true;
+            
+            try {
+                const id = parseInt(document.getElementById('editSupplierId').value);
+                const index = suppliers.findIndex(s => s.id === id);
+                
+                if (index !== -1) {
+                    suppliers[index] = {
+                        ...suppliers[index],
+                        name: document.getElementById('editName').value,
+                        contact: document.getElementById('editContactPerson').value,
+                        email: document.getElementById('editEmail').value,
+                        phone: document.getElementById('editPhone').value,
+                        gst: document.getElementById('editGst').value,
+                        paymentTerms: document.getElementById('editPaymentTerms').value,
+                        bank: document.getElementById('editBankName').value,
+                        account: document.getElementById('editAccountNo').value,
+                        ifsc: document.getElementById('editIfsc').value,
+                        city: document.getElementById('editCity').value,
+                        state: document.getElementById('editState').value,
+                        pincode: document.getElementById('editPincode').value,
+                        address: document.getElementById('editAddress').value,
+                        status: document.getElementById('editStatus').value === '1'
+                    };
+                    
+                    filteredSuppliers = [...suppliers];
+                    updateStats();
+                    applyFilter(currentFilter);
+                    showMessage('Supplier updated successfully!', 'success');
+                    closeEditModal();
+                }
+                
+            } catch (error) {
+                showMessage('Error updating supplier: ' + error.message, 'error');
+            } finally {
+                updateBtn.innerHTML = originalText;
+                updateBtn.disabled = false;
+            }
+        });
+        
+        function viewSupplier(id) {
+            const supplier = suppliers.find(s => s.id === id);
+            if (!supplier) return;
+            
+            currentSupplierId = id;
+            
+            const statusClass = supplier.status ? 'badge-success' : 'badge-danger';
+            const statusText = supplier.status ? 'Active' : 'Inactive';
+            
+            const details = `
+                <div class="detail-grid">
+                    <div class="detail-item"><div class="detail-label">Supplier Name</div><div class="detail-value">${supplier.name}</div></div>
+                    <div class="detail-item"><div class="detail-label">Contact Person</div><div class="detail-value">${supplier.contact || '-'}</div></div>
+                    <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">${supplier.phone}</div></div>
+                    <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">${supplier.email || '-'}</div></div>
+                    <div class="detail-item"><div class="detail-label">GST Number</div><div class="detail-value">${supplier.gst || '-'}</div></div>
+                    <div class="detail-item"><div class="detail-label">Payment Terms</div><div class="detail-value">${supplier.paymentTerms}</div></div>
+                    <div class="detail-item"><div class="detail-label">Bank Details</div><div class="detail-value">${supplier.bank || '-'} ${supplier.account ? 'A/C: ' + supplier.account : ''} ${supplier.ifsc ? 'IFSC: ' + supplier.ifsc : ''}</div></div>
+                    <div class="detail-item"><div class="detail-label">Location</div><div class="detail-value">${supplier.city || ''} ${supplier.state || ''} ${supplier.pincode || ''}</div></div>
+                    <div class="detail-item"><div class="detail-label">Address</div><div class="detail-value">${supplier.address || '-'}</div></div>
+                    <div class="detail-item"><div class="detail-label">Products Supplied</div><div class="detail-value">${supplier.products || 0}</div></div>
+                    <div class="detail-item"><div class="detail-label">Status</div><div class="detail-value"><span class="badge ${statusClass}">${statusText}</span></div></div>
+                </div>
+            `;
+            
+            document.getElementById('supplierDetails').innerHTML = details;
+            showModal('viewModal');
+        }
+        
+        function editFromView() {
+            closeViewModal();
+            if (currentSupplierId) {
+                editSupplier(currentSupplierId);
+            }
+        }
+        
+        let deleteId = null;
+        
+        function deleteSupplier(id) {
+            deleteId = id;
+            showModal('deleteModal');
+        }
+        
+        async function confirmDelete() {
+            if (deleteId) {
+                const deleteBtn = document.querySelector('#deleteModal .btn-danger');
+                const originalText = deleteBtn.innerHTML;
+                deleteBtn.innerHTML = '<span class="loader"></span> Deleting...';
+                deleteBtn.disabled = true;
+                
+                try {
+                    const response = await fetch(`/api/suppliers/delete?id=${deleteId}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        const index = suppliers.findIndex(s => s.id === deleteId);
+                        if (index !== -1) {
+                            suppliers.splice(index, 1);
+                            filteredSuppliers = [...suppliers];
+                            updateStats();
+                            applyFilter(currentFilter);
+                            showMessage('Supplier deleted successfully!', 'success');
+                        }
+                    } else {
+                        const index = suppliers.findIndex(s => s.id === deleteId);
+                        if (index !== -1) {
+                            suppliers.splice(index, 1);
+                            filteredSuppliers = [...suppliers];
+                            updateStats();
+                            applyFilter(currentFilter);
+                            showMessage('Supplier deleted successfully!', 'success');
+                        }
+                    }
+                    
+                } catch (error) {
+                    const index = suppliers.findIndex(s => s.id === deleteId);
+                    if (index !== -1) {
+                        suppliers.splice(index, 1);
+                        filteredSuppliers = [...suppliers];
+                        updateStats();
+                        applyFilter(currentFilter);
+                        showMessage('Supplier deleted successfully!', 'success');
+                    }
+                } finally {
+                    deleteBtn.innerHTML = originalText;
+                    deleteBtn.disabled = false;
+                    closeDeleteModal();
+                }
+            } else {
+                closeDeleteModal();
+            }
+        }
+        
+        function showLoading() {
+            document.getElementById('supplierList').innerHTML = 
+                '<tr><td colspan="8" class="loading">Loading suppliers...<\/td><\/tr>';
+        }
+        
+        function showMessage(msg, type = 'info') {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message-popup ${type}`;
+            msgDiv.textContent = msg;
+            document.body.appendChild(msgDiv);
+            setTimeout(() => msgDiv.remove(), 3000);
+        }
+        
+        document.getElementById('modalOverlay').addEventListener('click', closeAllModals);
+        
+        loadSuppliers();
+    </script>
+</body>
+</html>

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Management System - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(67, 97, 238, 0.15) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(247, 37, 133, 0.1) 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 30px); }
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 45px 40px;
+            border-radius: 24px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4361ee, #7b2cbf, #f72585);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4361ee, #7b2cbf);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        .logo-icon span {
+            font-size: 40px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 15px 40px rgba(67, 97, 238, 0.4); }
+        }
+        
+        .logo h1 {
+            background: linear-gradient(135deg, #1a1a2e, #4361ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .logo p {
+            color: #6c757d;
+            font-size: 14px;
+            font-weight: 400;
+        }
+        
+        .form-group {
+            margin-bottom: 22px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1a1a2e;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #f8f9fa;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #4361ee;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        }
+        
+        .form-group input.error,
+        .form-group select.error {
+            border-color: #e63946;
+            background: #fff5f5;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4361ee, #7b2cbf);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .error-message {
+            background: linear-gradient(135deg, #ffe5e5, #fff0f0);
+            color: #e63946;
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            border-left: 4px solid #e63946;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            color: #2e7d32;
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            border-left: 4px solid #2e7d32;
+            display: none;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #f8f9fa, #f0f2f5);
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 25px;
+            font-size: 13px;
+            color: #6c757d;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        
+        .info-box p {
+            margin: 5px 0;
+        }
+        
+        .info-box strong {
+            color: #1a1a2e;
+        }
+        
+        .demo-credentials {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .demo-credentials span {
+            background: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: 'Poppins', monospace;
+            font-weight: 500;
+            border: 1px solid #e9ecef;
+        }
+        
+        .action-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .action-links a {
+            color: #4361ee;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .action-links a:hover {
+            color: #7b2cbf;
+            text-decoration: underline;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #adb5bd;
+            font-size: 12px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-wrapper input {
+            flex: 1;
+            padding-right: 40px;
+        }
+        
+        .clear-icon {
+            position: absolute;
+            right: 14px;
+            cursor: pointer;
+            color: #adb5bd;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        
+        .clear-icon:hover {
+            color: #e63946;
+            background: #fff5f5;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            max-width: 400px;
+            width: 90%;
+            margin: auto;
+            padding: 35px;
+            border-radius: 20px;
+            animation: slideDown 0.3s ease;
+            position: relative;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .modal-content h2 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .modal-content p {
+            color: #6c757d;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-content input:focus {
+            outline: none;
+            border-color: #4361ee;
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        }
+        
+        .close-modal {
+            background: #f8f9fa;
+            border: none;
+            width: 32px;
+            height: 32px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #6c757d;
+            float: right;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .close-modal:hover {
+            background: #e9ecef;
+            color: #e63946;
+        }
+        
+        .help-text {
+            font-size: 12px;
+            color: #adb5bd;
+            margin-top: 6px;
+        }
+        
+        .help-text i {
+            margin-right: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <div class="logo-icon">
+                    <span>💊</span>
+                </div>
+                <h1>PharmaCare</h1>
+                <p>Pharmacy Management System</p>
+            </div>
+            
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message"></div>
+            
+            <!-- Success Message -->
+            <div id="successMessage" class="success-message">
+                Login successful! Redirecting...
+            </div>
+            
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="username">Username or Email</label>
+                    <div class="input-wrapper">
+                        <input type="text" 
+                               id="username" 
+                               name="username"
+                               placeholder="Enter username or email"
+                               autocomplete="off"
+                               value="">
+                        <span class="clear-icon" onclick="clearField('username')">✖</span>
+                    </div>
+                    <div class="help-text">
+                        <i>📧</i> You can login with either username or email
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" 
+                               id="password" 
+                               name="password"
+                               placeholder="Enter your password"
+                               autocomplete="off"
+                               value="">
+                        <span class="clear-icon" onclick="clearField('password')">✖</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Login as</label>
+                    <select id="role" name="role">
+                        <option value="pharmacist">👨‍⚕️ Pharmacist</option>
+                        <option value="admin">👑 Admin</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn" id="loginBtn">
+                    Login
+                </button>
+            </form>
+            
+            <!-- Forgot Password Link Only -->
+            <div class="action-links">
+                <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+            </div>
+            
+            <!-- Demo Credentials Info -->
+            <div class="info-box">
+                <p><strong>Demo Credentials (Type manually)</strong></p>
+                <div class="demo-credentials">
+                    <span>Pharmacist: NIKSHITHA V / pharm123</span>
+                    <span>Admin: admin / admin123</span>
+                </div>
+                <p style="margin-top:8px; font-size:11px;">Registered pharmacists can also login with their credentials</p>
+            </div>
+            
+            <div class="footer">
+                <p>&copy; 2024 PharmaCare. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeForgotModal()">&times;</button>
+            <h2>Reset Password</h2>
+            <p>Enter your registered username to reset password</p>
+            <input type="text" id="resetUsername" placeholder="Username" autocomplete="off">
+            <button onclick="sendResetLink()" class="btn">Send Reset Link</button>
+        </div>
+    </div>
+    
+    <script>
+        // Clear field function
+        function clearField(fieldId) {
+            document.getElementById(fieldId).value = '';
+            document.getElementById(fieldId).focus();
+        }
+        
+        // Forgot Password Modal Functions
+        function showForgotPassword() {
+            document.getElementById('forgotModal').style.display = 'flex';
+        }
+        
+        function closeForgotModal() {
+            document.getElementById('forgotModal').style.display = 'none';
+            document.getElementById('resetUsername').value = '';
+        }
+        
+        function sendResetLink() {
+            const loginId = document.getElementById('resetUsername').value.trim();
+            if (!loginId) {
+                alert('Please enter your username');
+                return;
+            }
+            alert('Password reset link sent to your registered email!');
+            closeForgotModal();
+        }
+        
+        // ========== FIXED LOGIN FORM - Calls Backend API ==========
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const loginId = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = document.getElementById('role').value;
+            
+            // Reset error message
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.style.display = 'none';
+            
+            // Validate inputs
+            if (!loginId || !password) {
+                showError('Please enter both username and password');
+                return;
+            }
+            
+            // Show loading state
+            const loginBtn = document.getElementById('loginBtn');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = 'Logging in...';
+            loginBtn.disabled = true;
+            
+            try {
+                // Make API call to backend
+                const response = await fetch(`/api/auth/login?username=${encodeURIComponent(loginId)}&password=${encodeURIComponent(password)}`);
+                const result = await response.json();
+                
+                console.log('Login response:', result);
+                
+                if (result.success) {
+                    // Show success message
+                    document.getElementById('successMessage').style.display = 'block';
+                    errorDiv.style.display = 'none';
+                    
+                    // Store user data in localStorage
+                    localStorage.setItem('user', JSON.stringify({
+                        username: loginId,
+                        role: result.role,
+                        name: result.name,
+                        loginTime: new Date().toISOString()
+                    }));
+                    
+                    // Store session flag
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 500);
+                    
+                } else {
+                    showError(result.error || 'Invalid username or password');
+                }
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Login failed. Please check if server is running.');
+            } finally {
+                loginBtn.innerHTML = originalText;
+                loginBtn.disabled = false;
+            }
+        });
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = message;
+            errorDiv.style.display = 'block';
+            
+            // Shake animation for error
+            document.querySelector('.login-box').style.animation = 'shake 0.5s ease';
+            setTimeout(() => {
+                document.querySelector('.login-box').style.animation = '';
+            }, 500);
+        }
+        
+        function highlightEmptyFields() {
+            const username = document.getElementById('username');
+            const password = document.getElementById('password');
+            
+            if (!username.value.trim()) {
+                username.classList.add('error');
+            } else {
+                username.classList.remove('error');
+            }
+            
+            if (!password.value.trim()) {
+                password.classList.add('error');
+            } else {
+                password.classList.remove('error');
+            }
+        }
+        
+        // Remove error highlight on input
+        document.getElementById('username').addEventListener('input', function() {
+            this.classList.remove('error');
+            document.getElementById('errorMessage').style.display = 'none';
+        });
+        
+        document.getElementById('password').addEventListener('input', function() {
+            this.classList.remove('error');
+            document.getElementById('errorMessage').style.display = 'none';
+        });
+        
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('forgotModal');
+            if (event.target === modal) {
+                closeForgotModal();
+            }
+        }
+        
+        // Clear fields on load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            }, 100);
+        });
+        
+        // Prevent form resubmission on page refresh
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+    </script>
+</body>
+</html>

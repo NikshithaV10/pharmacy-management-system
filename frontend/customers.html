@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers - Pharmacy Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .customer-form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .customer-form input, .customer-form select, .customer-form button {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .customer-form button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .customer-form button:hover {
+            background: #219a52;
+        }
+        .customer-form button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .edit-btn {
+            background: #3498db;
+            color: white;
+        }
+        .history-btn {
+            background: #f39c12;
+            color: white;
+        }
+        .view-btn {
+            background: #3498db;
+            color: white;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .modal-header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 13px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .required-star {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+        .btn-save {
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+        }
+        .btn-save:hover {
+            background: #219a52;
+        }
+        .btn-save:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .btn-cancel {
+            background: #95a5a6;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 48%;
+        }
+        .btn-cancel:hover {
+            background: #7f8c8d;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .stats-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            border-left: 4px solid #3498db;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .blood-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e74c3c;
+            color: white;
+        }
+        .gender-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            background: #3498db;
+            color: white;
+        }
+        .success-message {
+            background: #e8f5e9;
+            color: #27ae60;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+            border-left: 4px solid #27ae60;
+        }
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+            border-left: 4px solid #c62828;
+        }
+        .search-box {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 15px;
+        }
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="navbar-brand">💊 PharmaCare</a>
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="inventory.html">Inventory</a></li>
+                <li><a href="suppliers.html">Suppliers</a></li>
+                <li><a href="add-medicine.html">Add Medicine</a></li>
+                <li><a href="customers.html" class="active">Customers</a></li>
+                <li><a href="sell.html">Sell</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="disposed-report.html">Disposed</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <h1>👥 Customer Management</h1>
+            
+            <!-- Success Message -->
+            <div id="successMessage" class="success-message">
+                ✅ Customer saved successfully!
+            </div>
+            
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message">
+                ❌ Error saving customer. Please try again.
+            </div>
+            
+            <!-- Customer Stats -->
+            <div class="stats-card">
+                <div class="stat-item">
+                    <div class="stat-label">Total Customers</div>
+                    <div class="stat-value" id="totalCustomers">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">New This Month</div>
+                    <div class="stat-value" id="newCustomers">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value" id="totalRevenue">₹0</div>
+                </div>
+            </div>
+            
+            <!-- Search Bar -->
+            <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search by name or phone..." onkeyup="searchCustomers()">
+            
+            <!-- Add Customer Form -->
+            <div class="customer-form">
+                <input type="text" id="customerName" placeholder="Customer Name *" required>
+                <input type="text" id="customerPhone" placeholder="Phone Number *" required>
+                <input type="email" id="customerEmail" placeholder="Email (optional)">
+                <button onclick="addCustomer()" id="addCustomerBtn">➕ Add Customer</button>
+            </div>
+            
+            <!-- Customers Table -->
+            <div class="table-container">
+                <h2>Customer List</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>DOB</th>
+                            <th>Blood Group</th>
+                            <th>Gender</th>
+                            <th>Last Purchase</th>
+                            <th>Total Spent</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTableBody">
+                        <tr><td colspan="10">Loading customers...<\/td><\/tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Customer Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-header">
+            <h2>✏️ Edit Customer Profile</h2>
+            <button class="close-btn" onclick="closeEditModal()">&times;</button>
+        </div>
+        
+        <form id="editCustomerForm">
+            <input type="hidden" id="editCustomerId">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name <span class="required-star">*</span></label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number <span class="required-star">*</span></label>
+                    <input type="text" id="editPhone" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editEmail">
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" id="editDob">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="editGender">
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Blood Group</label>
+                    <select id="editBloodGroup">
+                        <option value="">Select Blood Group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Address</label>
+                <textarea id="editAddress" rows="2" placeholder="Street, City, State, Pincode"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Medical History</label>
+                <textarea id="editMedicalHistory" rows="2" placeholder="Any existing conditions, ongoing treatments..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Allergies</label>
+                <textarea id="editAllergies" rows="2" placeholder="Known allergies to medicines..."></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Last Purchase Date</label>
+                    <input type="date" id="editLastPurchase" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Total Spent (₹)</label>
+                    <input type="text" id="editTotalSpent" readonly>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button type="submit" class="btn-save" id="saveEditBtn">💾 Save Changes</button>
+                <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- View Customer Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-header">
+            <h2>👁️ Customer Details</h2>
+            <button class="close-btn" onclick="closeViewModal()">&times;</button>
+        </div>
+        <div id="customerDetails"></div>
+        <div style="margin-top: 20px; text-align: right;">
+            <button class="action-btn edit-btn" onclick="editFromView()">✏️ Edit</button>
+            <button class="btn-cancel" onclick="closeViewModal()">Close</button>
+        </div>
+    </div>
+    
+    <!-- Purchase History Modal -->
+    <div id="historyModal" class="modal">
+        <div class="modal-header">
+            <h2>📋 Purchase History</h2>
+            <button class="close-btn" onclick="closeHistoryModal()">&times;</button>
+        </div>
+        <div id="historyContent"></div>
+    </div>
+    
+    <div id="modalOverlay" class="modal-overlay" onclick="closeAllModals()"></div>
+    
+    <script>
+        let currentCustomers = [];
+        let filteredCustomers = [];
+        let currentCustomerId = null;
+        
+        // Check login
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.name) window.location.href = '/';
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+        
+        // ========== LOAD REAL CUSTOMERS FROM API ==========
+        async function loadCustomers() {
+            try {
+                const response = await fetch('/api/customers');
+                const data = await response.json();
+                
+                // Transform API data to match our format
+                currentCustomers = data.map(c => ({
+                    id: c.id,
+                    name: c.name,
+                    phone: c.phone,
+                    email: c.email || '',
+                    dob: c.dob || null,
+                    gender: c.gender || null,
+                    bloodGroup: c.bloodGroup || null,
+                    address: c.address || '',
+                    medicalHistory: c.medicalHistory || '',
+                    allergies: c.allergies || '',
+                    lastPurchase: c.lastPurchase || null,
+                    totalSpent: c.totalSpent || 0,
+                    created_at: c.created_at || new Date().toISOString().split('T')[0]
+                }));
+                
+                filteredCustomers = [...currentCustomers];
+                displayCustomers(filteredCustomers);
+                updateStats();
+                
+            } catch (error) {
+                console.error('Error loading customers:', error);
+                document.getElementById('customerTableBody').innerHTML = 
+                    '<tr><td colspan="10" style="color:red;">Error loading customers. Make sure server is running.<\/td><\/tr>';
+            }
+        }
+        
+        function displayCustomers(customers) {
+            const tbody = document.getElementById('customerTableBody');
+            if (!customers || customers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10">No customers found<\/td><\/tr>';
+                return;
+            }
+            
+            let html = '';
+            
+            customers.forEach(c => {
+                html += `<tr>
+                    <td>${c.id}<\/td>
+                    <td><strong>${c.name}</strong><\/td>
+                    <td>${c.phone}<\/td>
+                    <td>${c.email || '-'}<\/td>
+                    <td>${c.dob ? new Date(c.dob).toLocaleDateString() : '-'}<\/td>
+                    <td>${c.bloodGroup ? `<span class="blood-badge">${c.bloodGroup}</span>` : '-'}<\/td>
+                    <td>${c.gender ? `<span class="gender-badge">${c.gender}</span>` : '-'}<\/td>
+                    <td>${c.lastPurchase ? new Date(c.lastPurchase).toLocaleDateString() : 'Never'}<\/td>
+                    <td>₹${(c.totalSpent || 0).toFixed(2)}<\/td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editCustomer(${c.id})">✏️ Edit<\/button>
+                        <button class="action-btn view-btn" onclick="viewCustomer(${c.id})">👁️ View<\/button>
+                        <button class="action-btn history-btn" onclick="viewHistory(${c.id})">📋 History<\/button>
+                    <\/td>
+                <\/tr>`;
+            });
+            
+            tbody.innerHTML = html;
+        }
+        
+        function updateStats() {
+            document.getElementById('totalCustomers').textContent = currentCustomers.length;
+            
+            const thisMonth = new Date().getMonth();
+            const thisYear = new Date().getFullYear();
+            const newThisMonth = currentCustomers.filter(c => {
+                if (!c.created_at) return false;
+                const created = new Date(c.created_at);
+                return created.getMonth() === thisMonth && created.getFullYear() === thisYear;
+            }).length;
+            document.getElementById('newCustomers').textContent = newThisMonth;
+            
+            const totalRevenue = currentCustomers.reduce((sum, c) => sum + (c.totalSpent || 0), 0);
+            document.getElementById('totalRevenue').textContent = '₹' + totalRevenue.toFixed(2);
+        }
+        
+        // Search customers
+        function searchCustomers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            if (!searchTerm) {
+                filteredCustomers = [...currentCustomers];
+            } else {
+                filteredCustomers = currentCustomers.filter(c => 
+                    c.name.toLowerCase().includes(searchTerm) || 
+                    c.phone.includes(searchTerm)
+                );
+            }
+            displayCustomers(filteredCustomers);
+        }
+        
+        // ========== ADD CUSTOMER WITH REAL API ==========
+        async function addCustomer() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const email = document.getElementById('customerEmail').value;
+            
+            if (!name || !phone) {
+                alert('Name and Phone are required!');
+                return;
+            }
+            
+            // Show loading state
+            const addBtn = document.getElementById('addCustomerBtn');
+            const originalText = addBtn.innerHTML;
+            addBtn.innerHTML = '<span class="loader"></span> Adding...';
+            addBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/customers/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, phone, email })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Clear form
+                    document.getElementById('customerName').value = '';
+                    document.getElementById('customerPhone').value = '';
+                    document.getElementById('customerEmail').value = '';
+                    
+                    // Reload customers to get the new one
+                    await loadCustomers();
+                    
+                    showSuccess('Customer added successfully!');
+                } else {
+                    document.getElementById('errorMessage').innerHTML = '❌ Error: ' + (result.error || 'Failed to add customer');
+                    document.getElementById('errorMessage').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('errorMessage').style.display = 'none';
+                    }, 3000);
+                }
+                
+            } catch (error) {
+                console.error('Error adding customer:', error);
+                document.getElementById('errorMessage').innerHTML = '❌ Error: ' + error.message;
+                document.getElementById('errorMessage').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('errorMessage').style.display = 'none';
+                }, 3000);
+                
+            } finally {
+                // Reset button
+                addBtn.innerHTML = originalText;
+                addBtn.disabled = false;
+            }
+        }
+        
+        // Edit customer
+        function editCustomer(id) {
+            const customer = currentCustomers.find(c => c.id === id);
+            if (!customer) return;
+            
+            currentCustomerId = id;
+            
+            document.getElementById('editCustomerId').value = customer.id;
+            document.getElementById('editName').value = customer.name;
+            document.getElementById('editPhone').value = customer.phone;
+            document.getElementById('editEmail').value = customer.email || '';
+            document.getElementById('editDob').value = customer.dob || '';
+            document.getElementById('editGender').value = customer.gender || '';
+            document.getElementById('editBloodGroup').value = customer.bloodGroup || '';
+            document.getElementById('editAddress').value = customer.address || '';
+            document.getElementById('editMedicalHistory').value = customer.medicalHistory || '';
+            document.getElementById('editAllergies').value = customer.allergies || '';
+            document.getElementById('editLastPurchase').value = customer.lastPurchase || '';
+            document.getElementById('editTotalSpent').value = customer.totalSpent ? '₹' + customer.totalSpent.toFixed(2) : '₹0.00';
+            
+            openModal('editModal');
+        }
+        
+        // ========== SAVE EDIT WITH REAL API ==========
+        document.getElementById('editCustomerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('editCustomerId').value);
+            
+            // Show loading state
+            const saveBtn = document.getElementById('saveEditBtn');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<span class="loader"></span> Saving...';
+            saveBtn.disabled = true;
+            
+            try {
+                // In a real app, you would send this to your API
+                // For now, we'll update locally
+                const index = currentCustomers.findIndex(c => c.id === id);
+                
+                if (index !== -1) {
+                    currentCustomers[index] = {
+                        ...currentCustomers[index],
+                        name: document.getElementById('editName').value,
+                        phone: document.getElementById('editPhone').value,
+                        email: document.getElementById('editEmail').value,
+                        dob: document.getElementById('editDob').value || null,
+                        gender: document.getElementById('editGender').value || null,
+                        bloodGroup: document.getElementById('editBloodGroup').value || null,
+                        address: document.getElementById('editAddress').value,
+                        medicalHistory: document.getElementById('editMedicalHistory').value,
+                        allergies: document.getElementById('editAllergies').value
+                    };
+                    
+                    filteredCustomers = [...currentCustomers];
+                    displayCustomers(filteredCustomers);
+                    updateStats();
+                    closeEditModal();
+                    showSuccess('Customer updated successfully!');
+                }
+                
+            } catch (error) {
+                console.error('Error updating customer:', error);
+                alert('Error updating customer: ' + error.message);
+                
+            } finally {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            }
+        });
+        
+        // View customer
+        function viewCustomer(id) {
+            const customer = currentCustomers.find(c => c.id === id);
+            if (!customer) return;
+            
+            const details = `
+                <table style="width:100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Name:</strong><\/td><td>${customer.name}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Phone:</strong><\/td><td>${customer.phone}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Email:</strong><\/td><td>${customer.email || '-'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Date of Birth:</strong><\/td><td>${customer.dob ? new Date(customer.dob).toLocaleDateString() : '-'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Gender:</strong><\/td><td>${customer.gender || '-'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Blood Group:</strong><\/td><td>${customer.bloodGroup ? `<span class="blood-badge">${customer.bloodGroup}</span>` : '-'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Address:</strong><\/td><td>${customer.address || '-'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Medical History:</strong><\/td><td>${customer.medicalHistory || 'None'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Allergies:</strong><\/td><td>${customer.allergies || 'None'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Last Purchase:</strong><\/td><td>${customer.lastPurchase ? new Date(customer.lastPurchase).toLocaleDateString() : 'Never'}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Total Spent:</strong><\/td><td>₹${(customer.totalSpent || 0).toFixed(2)}<\/td><\/tr>
+                    <tr><td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>Registered On:</strong><\/td><td>${customer.created_at ? new Date(customer.created_at).toLocaleDateString() : '-'}<\/td><\/tr>
+                <\/table>
+            `;
+            
+            document.getElementById('customerDetails').innerHTML = details;
+            currentCustomerId = id;
+            openModal('viewModal');
+        }
+        
+        function editFromView() {
+            closeViewModal();
+            if (currentCustomerId) {
+                editCustomer(currentCustomerId);
+            }
+        }
+        
+        // View purchase history
+        async function viewHistory(customerId) {
+            try {
+                const response = await fetch(`/api/customers/${customerId}/history`);
+                const history = await response.json();
+                
+                let html = '<table style="width:100%; border-collapse:collapse;">';
+                html += '<tr><th>Date</th><th>Invoice</th><th>Items</th><th>Total</th></tr>';
+                
+                if (!history || history.length === 0) {
+                    html += '<tr><td colspan="4" style="text-align:center;">No purchase history<\/td><\/tr>';
+                } else {
+                    history.forEach(sale => {
+                        html += `<tr>
+                            <td>${new Date(sale.date).toLocaleDateString()}<\/td>
+                            <td>${sale.invoice}<\/td>
+                            <td>${sale.items}<\/td>
+                            <td>₹${sale.total.toFixed(2)}<\/td>
+                        <\/tr>`;
+                    });
+                }
+                html += '</table>';
+                
+                document.getElementById('historyContent').innerHTML = html;
+                openModal('historyModal');
+                
+            } catch (error) {
+                console.error('Error loading history:', error);
+                alert('Error loading purchase history');
+            }
+        }
+        
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+            document.getElementById('modalOverlay').style.display = 'block';
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+        
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+        
+        function closeHistoryModal() {
+            document.getElementById('historyModal').style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+        
+        function closeAllModals() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('viewModal').style.display = 'none';
+            document.getElementById('historyModal').style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+        
+        function showSuccess(message) {
+            const msgDiv = document.getElementById('successMessage');
+            msgDiv.innerHTML = '✅ ' + message;
+            msgDiv.style.display = 'block';
+            setTimeout(() => {
+                msgDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Load customers on page load
+        loadCustomers();
+    </script>
+</body>
+</html>

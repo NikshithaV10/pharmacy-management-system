@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Medicine - Pharmacy Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        .btn-submit {
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            font-weight: 600;
+        }
+        .btn-submit:hover {
+            background: #219a52;
+        }
+        .btn-submit:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        .btn-secondary:hover {
+            background: #2980b9;
+        }
+        .success-message {
+            background: #e8f5e9;
+            color: #27ae60;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #27ae60;
+        }
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #c62828;
+        }
+        .warning-message {
+            background: #fff3e0;
+            color: #f39c12;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #f39c12;
+        }
+        .supplier-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .supplier-row select {
+            flex: 1;
+        }
+        .info-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        .required-star {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+        .batch-preview {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px dashed #3498db;
+        }
+        .batch-preview h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+        .preview-label {
+            font-weight: 500;
+            color: #7f8c8d;
+        }
+        .preview-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .profit-badge {
+            background: #27ae60;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .loss-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="navbar-brand">💊 PharmaCare</a>
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="inventory.html">Inventory</a></li>
+                <li><a href="suppliers.html">Suppliers</a></li>
+                <li><a href="add-medicine.html" class="active">Add Medicine</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="sell.html">Sell</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="disposed-report.html">Disposed</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="form-container">
+            <h2 style="margin-bottom: 30px; color: #2c3e50;">➕ Add New Medicine Batch</h2>
+            
+            <div id="successMessage" class="success-message">
+                ✅ Medicine batch added successfully!
+            </div>
+            
+            <div id="errorMessage" class="error-message">
+                ❌ Error adding medicine. Please try again.
+            </div>
+            
+            <div id="warningMessage" class="warning-message">
+                ⚠️ This medicine is expiring soon! (Less than 6 months)
+            </div>
+            
+            <form id="addMedicineForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="medicineName">Medicine Name <span class="required-star">*</span></label>
+                        <input type="text" id="medicineName" placeholder="e.g., Paracetamol" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="genericName">Generic Name</label>
+                        <input type="text" id="genericName" placeholder="e.g., Acetaminophen">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="batchNumber">Batch Number <span class="required-star">*</span></label>
+                        <input type="text" id="batchNumber" placeholder="e.g., PAR-2024-003" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manufacturer">Manufacturer</label>
+                        <input type="text" id="manufacturer" placeholder="e.g., Cipla">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">Category <span class="required-star">*</span></label>
+                        <select id="category" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Tablet">💊 Tablet</option>
+                            <option value="Capsule">💊 Capsule</option>
+                            <option value="Syrup">🥤 Syrup</option>
+                            <option value="Injection">💉 Injection</option>
+                            <option value="Cream">🧴 Cream</option>
+                            <option value="Drops">💧 Drops</option>
+                            <option value="Inhaler">💨 Inhaler</option>
+                            <option value="Painkiller">💢 Painkiller</option>
+                            <option value="Antibiotic">🦠 Antibiotic</option>
+                            <option value="Antihistamine">🤧 Antihistamine</option>
+                            <option value="Supplement">💪 Supplement</option>
+                            <option value="Antacid">🔥 Antacid</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="unitType">Unit Type</label>
+                        <select id="unitType">
+                            <option value="Tablet">Tablet</option>
+                            <option value="Capsule">Capsule</option>
+                            <option value="ml">ml (Syrup)</option>
+                            <option value="mg">mg</option>
+                            <option value="g">g (Cream)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="supplier">Supplier <span class="required-star">*</span></label>
+                    <div class="supplier-row">
+                        <select id="supplier" required>
+                            <option value="">Select Supplier</option>
+                            <option value="1">MediSupply Co. (GST: 27AABCU9603R1ZM)</option>
+                            <option value="2">PharmaDistributors (GST: 07AABCU9603R1ZL)</option>
+                            <option value="3">HealthCare Ltd. (GST: 29AABCU9603R1ZK)</option>
+                        </select>
+                        <button type="button" class="btn-secondary" onclick="window.location.href='suppliers.html'">➕ New</button>
+                    </div>
+                </div>
+                
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="purchasePrice">Purchase Price (₹) <span class="required-star">*</span></label>
+                        <input type="number" id="purchasePrice" step="0.01" min="0" placeholder="8.50" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mrp">MRP (₹)</label>
+                        <input type="number" id="mrp" step="0.01" min="0" placeholder="18.00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sellingPrice">Selling Price (₹) <span class="required-star">*</span></label>
+                        <input type="number" id="sellingPrice" step="0.01" min="0" placeholder="15.00" required>
+                    </div>
+                </div>
+                
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="quantity">Quantity <span class="required-star">*</span></label>
+                        <input type="number" id="quantity" min="1" placeholder="100" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reorderLevel">Reorder Level</label>
+                        <input type="number" id="reorderLevel" min="0" placeholder="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Rack Location</label>
+                        <input type="text" id="location" placeholder="e.g., A-12">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="manufactureDate">Manufacture Date</label>
+                        <input type="date" id="manufactureDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expiryDate">Expiry Date <span class="required-star">*</span></label>
+                        <input type="date" id="expiryDate" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prescription">Prescription Required?</label>
+                        <select id="prescription">
+                            <option value="0">No - OTC Medicine</option>
+                            <option value="1">Yes - Prescription Only</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="discount">Max Discount (%)</label>
+                        <input type="number" id="discount" step="0.1" min="0" max="100" placeholder="0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Additional Notes</label>
+                    <textarea id="notes" placeholder="Storage instructions, special handling, etc."></textarea>
+                </div>
+                
+                <!-- Batch Preview -->
+                <div class="batch-preview" id="batchPreview" style="display: none;">
+                    <h4>📋 Batch Summary</h4>
+                    <div class="preview-item">
+                        <span class="preview-label">Medicine:</span>
+                        <span class="preview-value" id="previewName">-</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Batch Number:</span>
+                        <span class="preview-value" id="previewBatch">-</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Supplier:</span>
+                        <span class="preview-value" id="previewSupplier">-</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Category:</span>
+                        <span class="preview-value" id="previewCategory">-</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Purchase Price:</span>
+                        <span class="preview-value" id="previewPurchase">₹0.00</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Selling Price:</span>
+                        <span class="preview-value" id="previewSelling">₹0.00</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Profit/Unit:</span>
+                        <span class="preview-value" id="previewProfit">₹0.00</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Quantity:</span>
+                        <span class="preview-value" id="previewQty">0</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Expiry Date:</span>
+                        <span class="preview-value" id="previewExpiry">-</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-submit" id="submitBtn">➕ Add Medicine Batch</button>
+            </form>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="inventory.html" style="color: #3498db;">← Back to Inventory</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Check if user is logged in
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.name) {
+            window.location.href = '/';
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+        
+        // Get supplier name from select
+        function getSupplierName() {
+            const select = document.getElementById('supplier');
+            const selected = select.options[select.selectedIndex];
+            return selected ? selected.text.split(' (')[0] : '-';
+        }
+        
+        // Get category name
+        function getCategoryName() {
+            const select = document.getElementById('category');
+            const selected = select.options[select.selectedIndex];
+            return selected ? selected.text.replace(/[^a-zA-Z]/g, '') : '-';
+        }
+        
+        // Update batch preview
+        function updatePreview() {
+            const name = document.getElementById('medicineName').value;
+            const batch = document.getElementById('batchNumber').value;
+            const supplier = getSupplierName();
+            const category = getCategoryName();
+            const purchase = parseFloat(document.getElementById('purchasePrice').value) || 0;
+            const selling = parseFloat(document.getElementById('sellingPrice').value) || 0;
+            const qty = document.getElementById('quantity').value;
+            const expiry = document.getElementById('expiryDate').value;
+            const profit = selling - purchase;
+            
+            document.getElementById('previewName').textContent = name || '-';
+            document.getElementById('previewBatch').textContent = batch || '-';
+            document.getElementById('previewSupplier').textContent = supplier;
+            document.getElementById('previewCategory').textContent = category || '-';
+            document.getElementById('previewPurchase').textContent = `₹${purchase.toFixed(2)}`;
+            document.getElementById('previewSelling').textContent = `₹${selling.toFixed(2)}`;
+            document.getElementById('previewProfit').innerHTML = profit >= 0 ? 
+                `<span class="profit-badge">+₹${profit.toFixed(2)}</span>` : 
+                `<span class="loss-badge">-₹${Math.abs(profit).toFixed(2)}</span>`;
+            document.getElementById('previewQty').textContent = qty || '0';
+            document.getElementById('previewExpiry').textContent = expiry ? new Date(expiry).toLocaleDateString() : '-';
+            
+            document.getElementById('batchPreview').style.display = 'block';
+        }
+        
+        // Check expiry warning
+        function checkExpiryWarning() {
+            const expiryDate = document.getElementById('expiryDate').value;
+            if (!expiryDate) return;
+            
+            const today = new Date();
+            const expiry = new Date(expiryDate);
+            const monthsLeft = (expiry.getFullYear() - today.getFullYear()) * 12 + 
+                              (expiry.getMonth() - today.getMonth());
+            
+            const warningDiv = document.getElementById('warningMessage');
+            if (monthsLeft < 6) {
+                warningDiv.style.display = 'block';
+                warningDiv.innerHTML = `⚠️ Warning: This medicine expires in ${monthsLeft} months! Consider lower quantity.`;
+            } else {
+                warningDiv.style.display = 'none';
+            }
+        }
+        
+        // Add event listeners for preview
+        document.getElementById('medicineName').addEventListener('input', updatePreview);
+        document.getElementById('batchNumber').addEventListener('input', updatePreview);
+        document.getElementById('supplier').addEventListener('change', updatePreview);
+        document.getElementById('category').addEventListener('change', updatePreview);
+        document.getElementById('purchasePrice').addEventListener('input', updatePreview);
+        document.getElementById('sellingPrice').addEventListener('input', updatePreview);
+        document.getElementById('quantity').addEventListener('input', updatePreview);
+        document.getElementById('expiryDate').addEventListener('change', function() {
+            updatePreview();
+            checkExpiryWarning();
+        });
+        
+        // ========== REAL API CALL TO ADD MEDICINE ==========
+        document.getElementById('addMedicineForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const medicineData = {
+                name: document.getElementById('medicineName').value,
+                genericName: document.getElementById('genericName').value,
+                batch: document.getElementById('batchNumber').value,
+                manufacturer: document.getElementById('manufacturer').value,
+                category: document.getElementById('category').value,
+                unitType: document.getElementById('unitType').value,
+                supplier: document.getElementById('supplier').value,
+                purchasePrice: parseFloat(document.getElementById('purchasePrice').value),
+                mrp: document.getElementById('mrp').value ? parseFloat(document.getElementById('mrp').value) : null,
+                sellingPrice: parseFloat(document.getElementById('sellingPrice').value),
+                quantity: parseInt(document.getElementById('quantity').value),
+                reorderLevel: document.getElementById('reorderLevel').value ? parseInt(document.getElementById('reorderLevel').value) : 10,
+                location: document.getElementById('location').value,
+                manufactureDate: document.getElementById('manufactureDate').value || null,
+                expiryDate: document.getElementById('expiryDate').value,
+                prescriptionRequired: document.getElementById('prescription').value === '1',
+                maxDiscount: document.getElementById('discount').value ? parseFloat(document.getElementById('discount').value) : 0,
+                notes: document.getElementById('notes').value
+            };
+            
+            // Validate required fields
+            if (!medicineData.name || !medicineData.batch || !medicineData.supplier || 
+                !medicineData.purchasePrice || !medicineData.sellingPrice || 
+                !medicineData.quantity || !medicineData.expiryDate || !medicineData.category) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="loader"></span> Adding...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Make real API call to backend
+                const response = await fetch('/api/inventory/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(medicineData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Show success message
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('errorMessage').style.display = 'none';
+                    
+                    // Reset form
+                    document.getElementById('addMedicineForm').reset();
+                    document.getElementById('batchPreview').style.display = 'none';
+                    document.getElementById('warningMessage').style.display = 'none';
+                    
+                    // Set default expiry date
+                    const today = new Date();
+                    const nextYear = new Date(today);
+                    nextYear.setFullYear(today.getFullYear() + 1);
+                    document.getElementById('expiryDate').value = nextYear.toISOString().split('T')[0];
+                    
+                    console.log('Medicine added successfully:', medicineData);
+                    
+                    // Hide success message after 3 seconds
+                    setTimeout(() => {
+                        document.getElementById('successMessage').style.display = 'none';
+                    }, 3000);
+                    
+                } else {
+                    // Show error message
+                    document.getElementById('errorMessage').innerHTML = '❌ Error: ' + (result.error || 'Failed to add medicine');
+                    document.getElementById('errorMessage').style.display = 'block';
+                    document.getElementById('successMessage').style.display = 'none';
+                }
+                
+            } catch (error) {
+                console.error('Error adding medicine:', error);
+                document.getElementById('errorMessage').innerHTML = '❌ Error: ' + error.message;
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+                
+            } finally {
+                // Reset button
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Set default expiry date to 1 year from now
+        const today = new Date();
+        const nextYear = new Date(today);
+        nextYear.setFullYear(today.getFullYear() + 1);
+        const defaultExpiry = nextYear.toISOString().split('T')[0];
+        document.getElementById('expiryDate').value = defaultExpiry;
+        
+        // Load suppliers dynamically from API (if needed)
+        async function loadSuppliers() {
+            try {
+                const response = await fetch('/api/suppliers');
+                const suppliers = await response.json();
+                
+                const supplierSelect = document.getElementById('supplier');
+                // Clear existing options except the first one
+                while (supplierSelect.options.length > 1) {
+                    supplierSelect.remove(1);
+                }
+                
+                suppliers.forEach(s => {
+                    const option = document.createElement('option');
+                    option.value = s.id;
+                    option.text = `${s.name} (${s.gst || 'No GST'})`;
+                    supplierSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.log('Using default suppliers');
+            }
+        }
+        
+        // Try to load suppliers (if API exists)
+        setTimeout(loadSuppliers, 500);
+    </script>
+</body>
+</html>

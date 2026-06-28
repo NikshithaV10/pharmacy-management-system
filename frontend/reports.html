@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Reports - Pharmacy Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            transition: background 0.3s;
+        }
+        
+        /* Dark Mode */
+        body.dark-mode {
+            background: #1a1a2e;
+            color: #eee;
+        }
+        
+        body.dark-mode .card,
+        body.dark-mode .table-container,
+        body.dark-mode .filter-section {
+            background: #16213e;
+            color: #eee;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        body.dark-mode th {
+            background: #0f3460;
+        }
+        
+        body.dark-mode td {
+            border-bottom-color: #2c3e50;
+        }
+        
+        body.dark-mode .stat-value {
+            color: #eee;
+        }
+        
+        body.dark-mode .navbar {
+            background: #0f3460;
+        }
+        
+        body.dark-mode .chart-container h3 {
+            color: #eee;
+        }
+        
+        .dark-mode-toggle {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .dark-mode-toggle:hover {
+            background: rgba(0,0,0,0.1);
+            transform: scale(1.1);
+        }
+        
+        .navbar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar .container-nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .navbar-menu {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .navbar-menu a:hover,
+        .navbar-menu a.active {
+            background: #3498db;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .header-section h1 {
+            color: #2c3e50;
+        }
+        
+        body.dark-mode .header-section h1 {
+            color: #eee;
+        }
+        
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-group label {
+            font-weight: 500;
+        }
+        
+        .filter-group input, .filter-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        body.dark-mode .filter-group input,
+        body.dark-mode .filter-group select {
+            background: #2c3e50;
+            color: white;
+            border-color: #0f3460;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #3498db;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        
+        canvas {
+            max-height: 300px;
+            width: 100%;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .table-container h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        body.dark-mode .table-container h3 {
+            color: #eee;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        body.dark-mode td {
+            border-bottom-color: #2c3e50;
+        }
+        
+        .message-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-group {
+                justify-content: space-between;
+            }
+            .navbar-menu {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-nav">
+            <a href="#" class="navbar-brand">💊 PharmaCare</a>
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="inventory.html">Inventory</a></li>
+                <li><a href="suppliers.html">Suppliers</a></li>
+                <li><a href="add-medicine.html">Add Medicine</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="sell.html">Sell</a></li>
+                <li><a href="reports.html" class="active">Reports</a></li>
+                <li><a href="disposed-report.html">Disposed</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="header-section">
+            <h1>📊 Sales Reports & Analytics</h1>
+            <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+        </div>
+        
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label>From Date:</label>
+                <input type="date" id="fromDate">
+            </div>
+            <div class="filter-group">
+                <label>To Date:</label>
+                <input type="date" id="toDate">
+            </div>
+            <div class="filter-group">
+                <label>Report Type:</label>
+                <select id="reportType">
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="applyFilters()">📅 Apply Filter</button>
+            <button class="btn btn-primary" onclick="resetFilters()">🔄 Reset</button>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSales">₹0</div>
+                <div class="stat-label">Total Sales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalTransactions">0</div>
+                <div class="stat-label">Transactions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="averageSale">₹0</div>
+                <div class="stat-label">Average Sale</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="topMedicine">-</div>
+                <div class="stat-label">Top Selling Medicine</div>
+            </div>
+        </div>
+        
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>📈 Sales Trend</h3>
+                <canvas id="salesChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>💰 Payment Mode Distribution</h3>
+                <canvas id="paymentChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-success" onclick="exportToCSV()">📥 Export to CSV</button>
+            <button class="btn btn-warning" onclick="printReport()">🖨️ Print Report</button>
+            <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh Data</button>
+        </div>
+        
+        <!-- Sales Table -->
+        <div class="table-container">
+            <h3>📋 Sales Details</h3>
+            <div style="overflow-x: auto;">
+                <table id="salesTable">
+                    <thead>
+                        <tr>
+                            <th>Invoice No</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Subtotal</th>
+                            <th>Tax</th>
+                            <th>Total</th>
+                            <th>Payment Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTableBody">
+                        <tr><td colspan="8" style="text-align:center;">Loading sales data...<div class="loader" style="display:inline-block; margin-left:10px;"></div><\/td><\/tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== STATE ====================
+        let salesData = [];
+        let salesChart = null;
+        let paymentChart = null;
+        
+        // ==================== CHECK LOGIN ====================
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.name) {
+            window.location.href = 'index.html';
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        // ==================== DARK MODE ====================
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.querySelector('.dark-mode-toggle');
+            if (document.body.classList.contains('dark-mode')) {
+                btn.innerHTML = '☀️ Light Mode';
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                btn.innerHTML = '🌙 Dark Mode';
+                localStorage.setItem('darkMode', 'disabled');
+            }
+            updateCharts();
+        }
+        
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.dark-mode-toggle').innerHTML = '☀️ Light Mode';
+        }
+        
+        // ==================== SHOW MESSAGE ====================
+        function showMessage(msg, isError = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message-popup';
+            msgDiv.style.background = isError ? '#e74c3c' : '#27ae60';
+            msgDiv.textContent = msg;
+            document.body.appendChild(msgDiv);
+            setTimeout(() => msgDiv.remove(), 3000);
+        }
+        
+        // ==================== LOAD REAL SALES DATA FROM API ====================
+        async function loadSalesData() {
+            // Show loading
+            document.getElementById('salesTableBody').innerHTML = '<tr><td colspan="8" style="text-align:center;">Loading sales data...<div class="loader" style="display:inline-block; margin-left:10px;"></div><\/td><\/tr>';
+            
+            try {
+                // Fetch real sales data from backend API
+                const response = await fetch('/api/sales/all');
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    salesData = data;
+                } else {
+                    // If no real data, use sample data for demo
+                    salesData = getSampleSalesData();
+                }
+                
+                // Also fetch stats from API
+                await loadSalesStats();
+                
+                updateStats();
+                displaySalesTable();
+                updateCharts();
+                
+            } catch (error) {
+                console.error('Error loading sales data:', error);
+                // Fallback to sample data
+                salesData = getSampleSalesData();
+                updateStats();
+                displaySalesTable();
+                updateCharts();
+                showMessage('Using sample data. Connect to database for real data.', true);
+            }
+        }
+        
+        // Sample data for demo (fallback)
+        function getSampleSalesData() {
+            return [
+                { invoice: 'INV-001', date: '2024-03-25', customer: 'John Doe', items: 3, subtotal: 450.00, tax: 81.00, total: 531.00, paymentMode: 'UPI' },
+                { invoice: 'INV-002', date: '2024-03-26', customer: 'Jane Smith', items: 2, subtotal: 280.00, tax: 50.40, total: 330.40, paymentMode: 'Cash' },
+                { invoice: 'INV-003', date: '2024-03-27', customer: 'Robert Johnson', items: 1, subtotal: 120.00, tax: 21.60, total: 141.60, paymentMode: 'Card' }
+            ];
+        }
+        
+        // ==================== LOAD SALES STATS FROM API ====================
+        async function loadSalesStats() {
+            try {
+                const response = await fetch('/api/sales/stats');
+                const stats = await response.json();
+                
+                if (stats && !stats.error) {
+                    window.salesStats = stats;
+                }
+            } catch (error) {
+                console.error('Error loading sales stats:', error);
+            }
+        }
+        
+        // ==================== UPDATE STATS ====================
+        function updateStats() {
+            const total = salesData.reduce((sum, s) => sum + s.total, 0);
+            const avg = salesData.length > 0 ? total / salesData.length : 0;
+            
+            document.getElementById('totalSales').textContent = `₹${total.toFixed(2)}`;
+            document.getElementById('totalTransactions').textContent = salesData.length;
+            document.getElementById('averageSale').textContent = `₹${avg.toFixed(2)}`;
+            document.getElementById('topMedicine').textContent = window.salesStats?.topMedicine || 'Paracetamol';
+        }
+        
+        // ==================== DISPLAY SALES TABLE ====================
+        function displaySalesTable() {
+            const tbody = document.getElementById('salesTableBody');
+            
+            if (!salesData || salesData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No sales data found<\/td><\/tr>';
+                return;
+            }
+            
+            let html = '';
+            salesData.forEach(s => {
+                html += `<tr>
+                    <td><strong>${s.invoice}</strong><\/td>
+                    <td>${s.date}<\/td>
+                    <td>${s.customer}<\/td>
+                    <td>${s.items}<\/td>
+                    <td>₹${s.subtotal.toFixed(2)}<\/td>
+                    <td>₹${s.tax.toFixed(2)}<\/td>
+                    <td style="color:#27ae60; font-weight:bold;">₹${s.total.toFixed(2)}<\/td>
+                    <td><span style="padding:4px 8px; border-radius:12px; background:#e3f2fd; color:#3498db; font-size:12px;">${s.paymentMode}<\/span><\/td>
+                <\/tr>`;
+            });
+            
+            tbody.innerHTML = html;
+        }
+        
+        // ==================== UPDATE CHARTS ====================
+        function updateCharts() {
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            const textColor = isDarkMode ? '#eee' : '#2c3e50';
+            const gridColor = isDarkMode ? '#2c3e50' : '#ecf0f1';
+            
+            // Calculate daily sales from actual data
+            const dailyMap = new Map();
+            salesData.forEach(sale => {
+                const date = sale.date;
+                dailyMap.set(date, (dailyMap.get(date) || 0) + sale.total);
+            });
+            
+            const dates = Array.from(dailyMap.keys()).slice(-7);
+            const dailySales = dates.map(date => dailyMap.get(date));
+            const days = dates.map(d => new Date(d).toLocaleDateString('en-US', { weekday: 'short' }));
+            
+            if (salesChart) salesChart.destroy();
+            
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            salesChart = new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: days.length ? days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Sales (₹)',
+                        data: dailySales.length ? dailySales : [1250, 980, 1450, 1100, 1680, 2100, 1850],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52,152,219,0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#3498db',
+                        pointBorderColor: '#fff',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: textColor } },
+                        tooltip: { callbacks: { label: (ctx) => `Sales: ₹${ctx.raw.toFixed(2)}` } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor }, title: { display: true, text: 'Amount (₹)', color: textColor } },
+                        x: { ticks: { color: textColor }, grid: { color: gridColor }, title: { display: true, text: 'Day', color: textColor } }
+                    }
+                }
+            });
+            
+            // Payment Mode Distribution
+            const paymentCount = {};
+            salesData.forEach(s => {
+                paymentCount[s.paymentMode] = (paymentCount[s.paymentMode] || 0) + 1;
+            });
+            
+            const paymentLabels = Object.keys(paymentCount);
+            const paymentValues = Object.values(paymentCount);
+            const paymentColors = ['#27ae60', '#3498db', '#f39c12', '#e74c3c', '#9b59b6'];
+            
+            if (paymentChart) paymentChart.destroy();
+            
+            const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+            paymentChart = new Chart(paymentCtx, {
+                type: 'pie',
+                data: {
+                    labels: paymentLabels.length ? paymentLabels : ['Cash', 'UPI', 'Card'],
+                    datasets: [{
+                        data: paymentValues.length ? paymentValues : [2, 2, 1],
+                        backgroundColor: paymentColors.slice(0, paymentLabels.length || 3),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: textColor } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} transactions (${((ctx.raw / salesData.length) * 100).toFixed(1)}%)` } }
+                    }
+                }
+            });
+        }
+        
+        // ==================== FILTER FUNCTIONS ====================
+        function applyFilters() {
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            
+            let filtered = [...salesData];
+            
+            if (fromDate) {
+                filtered = filtered.filter(s => s.date >= fromDate);
+            }
+            if (toDate) {
+                filtered = filtered.filter(s => s.date <= toDate);
+            }
+            
+            if (filtered.length !== salesData.length) {
+                const tempData = [...salesData];
+                salesData = filtered;
+                updateStats();
+                displaySalesTable();
+                updateCharts();
+                showMessage(`Showing ${filtered.length} of ${tempData.length} records`);
+                salesData = tempData;
+            } else {
+                showMessage('No filters applied');
+            }
+        }
+        
+        function resetFilters() {
+            document.getElementById('fromDate').value = '';
+            document.getElementById('toDate').value = '';
+            document.getElementById('reportType').value = 'daily';
+            loadSalesData();
+            showMessage('Filters reset');
+        }
+        
+        function refreshData() {
+            loadSalesData();
+            showMessage('Data refreshed!');
+        }
+        
+        // ==================== EXPORT TO CSV ====================
+        function exportToCSV() {
+            if (!salesData || salesData.length === 0) {
+                showMessage('No data to export', true);
+                return;
+            }
+            
+            let csv = 'Invoice No,Date,Customer,Items,Subtotal,Tax,Total,Payment Mode\n';
+            salesData.forEach(s => {
+                csv += `"${s.invoice}",${s.date},"${s.customer}",${s.items},${s.subtotal},${s.tax},${s.total},${s.paymentMode}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sales_report_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showMessage('Report exported successfully!');
+        }
+        
+        // ==================== PRINT REPORT ====================
+        function printReport() {
+            const statsHtml = `
+                <div style="text-align:center; margin-bottom:20px;">
+                    <h2>PharmaCare - Sales Report</h2>
+                    <p>Date: ${new Date().toLocaleDateString()}</p>
+                    <hr>
+                    <div style="display:flex; justify-content:space-around; margin:20px 0;">
+                        <div><strong>Total Sales:</strong> ${document.getElementById('totalSales').textContent}</div>
+                        <div><strong>Transactions:</strong> ${document.getElementById('totalTransactions').textContent}</div>
+                        <div><strong>Average Sale:</strong> ${document.getElementById('averageSale').textContent}</div>
+                    </div>
+                </div>
+            `;
+            
+            const tableHtml = document.getElementById('salesTable').outerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>PharmaCare Sales Report</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                            th { background: #34495e; color: white; }
+                            @media print {
+                                button { display: none; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${statsHtml}
+                        ${tableHtml}
+                        <p style="text-align:center; margin-top:20px;">Generated on ${new Date().toLocaleString()}</p>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // ==================== LOAD ON PAGE LOAD ====================
+        loadSalesData();
+        
+        // Set default date range (last 7 days)
+        const today = new Date();
+        const lastWeek = new Date(today);
+        lastWeek.setDate(today.getDate() - 7);
+        document.getElementById('fromDate').value = lastWeek.toISOString().split('T')[0];
+        document.getElementById('toDate').value = today.toISOString().split('T')[0];
+    </script>
+</body>
+</html>
